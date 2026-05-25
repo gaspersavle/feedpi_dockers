@@ -1,0 +1,20 @@
+services:
+  gpio_ros2:
+    image: ros:humble-digitop
+    container_name: gpio_ros2_container
+    user: "0:997"  # Run as root with gpio group (997)
+    privileged: true  # Required for GPIO access
+    environment: 
+      - ROS_DOMAIN_ID=25
+    devices:
+      - "/dev/gpiomem:/dev/gpiomem"
+      - "/dev/mem:/dev/mem"
+    volumes:
+      - ./ros_ws:/ros_ws
+    network_mode: "host"  # For easy ROS 2 communication
+
+    #command: bash -c "cd /ros_ws && colcon build && source install/setup.bash && ros2 run screw_server screw_server" 
+    #command: bash -c "cd /ros_ws && colcon build && source install/setup.bash"
+    # command: bash -c "source /opt/ros/humble/setup.bash && source /ros_ws/install/setup.bash && ros2 run screw_feeder feeder"
+    command: bash -c "source /opt/ros/humble/setup.bash && source /ros_ws/install/setup.bash && ros2 run screw_feeder screw_feeder_node"
+#    command: bash -c "tail -f /dev/null" 
